@@ -1,7 +1,10 @@
 import {createRouter, createWebHistory} from 'vue-router'
 import Home from '@/views/Home'
-import EndpointDetails from "@/views/EndpointDetails";
-import SuiteDetails from '@/views/SuiteDetails';
+
+// Detail views are lazy-loaded so their heavy dependencies (e.g. charting)
+// stay out of the boot bundle that blocks the dashboard's first render.
+const EndpointDetails = () => import(/* webpackChunkName: "details" */ '@/views/EndpointDetails');
+const SuiteDetails = () => import(/* webpackChunkName: "details" */ '@/views/SuiteDetails');
 
 const routes = [
     {

@@ -4,6 +4,7 @@
     <meta charset="utf-8" />
     <script type="text/javascript">
       window.config = {logo: "{{ .UI.Logo }}", header: "{{ .UI.Header }}", dashboardHeading: "{{ .UI.DashboardHeading }}", dashboardSubheading: "{{ .UI.DashboardSubheading }}", link: "{{ .UI.Link }}", buttons: [], maximumNumberOfResults: "{{ .UI.MaximumNumberOfResults }}", defaultSortBy: "{{ .UI.DefaultSortBy }}", defaultFilterBy: "{{ .UI.DefaultFilterBy }}", loginSubtitle: "{{ .UI.LoginSubtitle }}"};{{- range .UI.Buttons}}window.config.buttons.push({name:"{{ .Name }}",link:"{{ .Link }}"});{{end}}
+      window.bootConfig = {{ if .BootConfig }}{{ .BootConfig }}{{ else }}null{{ end }};
       // Initialize theme immediately to prevent flash
       (function() {
         const themeFromCookie = document.cookie.match(/theme=(dark|light);?/)?.[1];
@@ -32,6 +33,9 @@
   </head>
   <body>
     <noscript><strong>Enable JavaScript to view this page.</strong></noscript>
-    <div id="app"></div>
+    <!-- Static shell mirroring the app's header and heading so the largest text
+         paints as soon as the stylesheet is ready, before any script executes.
+         Vue replaces this content when it mounts. -->
+    <div id="app"><div id="global" class="bg-background text-foreground"><div class="relative"><header class="border-b bg-card/50"><div class="container mx-auto px-4 py-4 max-w-7xl"><div class="flex items-center justify-between"><div class="flex items-center gap-4"><div class="flex items-center gap-3"><div class="w-12 h-12 flex items-center justify-center"><img src="{{ if .UI.Logo }}{{ .UI.Logo }}{{ else }}/img/logo.svg{{ end }}" alt="{{ .UI.Header }}" class="w-full h-full object-contain"/></div><div><h1 class="text-2xl font-bold tracking-tight">{{ .UI.Header }}</h1></div></div></div></div></div></header><div class="dashboard-container bg-background"><div class="container mx-auto px-4 py-8 max-w-7xl"><div class="mb-6"><div class="flex items-center justify-between mb-6"><div><h1 class="text-4xl font-bold tracking-tight">{{ .UI.DashboardHeading }}</h1><p class="text-muted-foreground mt-2">{{ .UI.DashboardSubheading }}</p></div></div></div></div></div></div></div></div>
   </body>
 </html>

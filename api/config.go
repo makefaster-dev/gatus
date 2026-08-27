@@ -14,26 +14,31 @@ type ConfigHandler struct {
 	config         *config.Config
 }
 
-func (handler ConfigHandler) GetConfig(c *fiber.Ctx) error {
+// buildConfigResponse assembles the boot-critical configuration payload served
+// by the config endpoint and inlined into the entry document.
+func buildConfigResponse(securityConfig *security.Config, cfg *config.Config, c *fiber.Ctx) map[string]interface{} {
 	hasOIDC := false
 	isAuthenticated := true // Default to true if no security config is set
-	if handler.securityConfig != nil {
-		hasOIDC = handler.securityConfig.OIDC != nil
-		isAuthenticated = handler.securityConfig.IsAuthenticated(c)
+	if securityConfig != nil {
+		hasOIDC = securityConfig.OIDC != nil
+		isAuthenticated = securityConfig.IsAuthenticated(c)
 	}
-
 	// Prepare response with announcements
 	response := map[string]interface{}{
 		"oidc":          hasOIDC,
 		"authenticated": isAuthenticated,
 	}
 	// Add announcements if available, otherwise use empty slice
-	if handler.config != nil && handler.config.Announcements != nil && len(handler.config.Announcements) > 0 {
-		response["announcements"] = handler.config.Announcements
+	if cfg != nil && cfg.Announcements != nil && len(cfg.Announcements) > 0 {
+		response["announcements"] = cfg.Announcements
 	} else {
 		response["announcements"] = []interface{}{}
 	}
+	return response
+}
 
+func (handler ConfigHandler) GetConfig(c *fiber.Ctx) error {
+	response := buildConfigResponse(handler.securityConfig, handler.config, c)
 	// Return the config as JSON
 	c.Set("Content-Type", "application/json")
 	responseBytes, err := json.Marshal(response)
