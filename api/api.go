@@ -110,6 +110,7 @@ func (a *API) createRouter(cfg *config.Config) *fiber.App {
 	if err != nil {
 		panic(err)
 	}
+	app.Use("/", ImmutableAssetCacheHeaders())
 	app.Use("/", PrecompressedStaticAssets(staticFileSystem))
 	app.Use("/", fiberfs.New(fiberfs.Config{
 		Root:   http.FS(staticFileSystem),

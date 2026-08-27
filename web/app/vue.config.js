@@ -3,7 +3,9 @@
 // script. All user dependencies have been updated to their latest versions.
 // Consider migrating to Vite for better Node.js v23+ compatibility.
 module.exports = {
-	filenameHashing: false,
+	// Content-hashed filenames let the server mark assets as immutable, so
+	// repeat visits skip re-downloading unchanged bundles entirely
+	filenameHashing: true,
 	productionSourceMap: false,
 	outputDir: '../static',
 	publicPath: '/',

@@ -4,10 +4,25 @@ import (
 	"io/fs"
 	"mime"
 	"path"
+	"regexp"
 	"strings"
 
 	fiber "github.com/gofiber/fiber/v2"
 )
+
+// Build artifacts with a content hash in their filename never change, so they
+// can be cached forever and repeat visits skip re-downloading them.
+var immutableAssetPattern = regexp.MustCompile(`^/(js|css)/[^/]+\.[0-9a-f]{8}\.(js|css)$`)
+
+// ImmutableAssetCacheHeaders marks content-hashed static assets as immutable.
+func ImmutableAssetCacheHeaders() fiber.Handler {
+	return func(c *fiber.Ctx) error {
+		if immutableAssetPattern.MatchString(c.Path()) {
+			c.Set(fiber.HeaderCacheControl, "public, max-age=31536000, immutable")
+		}
+		return c.Next()
+	}
+}
 
 type precompressedAsset struct {
 	contentType string
