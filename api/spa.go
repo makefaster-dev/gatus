@@ -2,24 +2,31 @@ package api
 
 import (
 	_ "embed"
+	"encoding/json"
 	"html/template"
 
+	"github.com/TwiN/gatus/v5/config"
 	"github.com/TwiN/gatus/v5/config/ui"
 	static "github.com/TwiN/gatus/v5/web"
 	"github.com/TwiN/logr"
 	"github.com/gofiber/fiber/v2"
 )
 
-func SinglePageApplication(uiConfig *ui.Config) fiber.Handler {
+func SinglePageApplication(cfg *config.Config) fiber.Handler {
 	return func(c *fiber.Ctx) error {
-		vd := ui.ViewData{UI: uiConfig}
+		vd := ui.ViewData{UI: cfg.UI}
+		// Inline the boot-critical configuration payload so the frontend can
+		// render immediately instead of blocking on a config round trip
+		if bootConfig, err := json.Marshal(buildConfigResponse(cfg.Security, cfg, c)); err == nil {
+			vd.BootConfig = template.JS(bootConfig)
+		}
 		{
 			themeFromCookie := string(c.Request().Header.Cookie("theme"))
 			if len(themeFromCookie) > 0 {
 				if themeFromCookie == "dark" {
 					vd.Theme = "dark"
 				}
-			} else if uiConfig.IsDarkMode() { // Since there's no theme cookie, we'll rely on ui.DarkMode
+			} else if cfg.UI.IsDarkMode() { // Since there's no theme cookie, we'll rely on ui.DarkMode
 				vd.Theme = "dark"
 			}
 		}

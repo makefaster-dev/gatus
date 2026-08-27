@@ -249,6 +249,13 @@ const handleDocumentClick = (event) => {
 
 // Fetch config on mount and set up interval
 onMounted(() => {
+  if (window.bootConfig && typeof window.bootConfig === 'object') {
+    // Boot-critical config is inlined into the document, so the first render
+    // does not wait on a round trip; fetchConfig below refreshes it in the background
+    config.value = window.bootConfig
+    announcements.value = window.bootConfig.announcements || []
+    retrievedConfig.value = true
+  }
   fetchConfig()
   // Refresh config every 10 minutes for announcements
   configInterval = setInterval(fetchConfig, 600000)

@@ -175,4 +175,8 @@ func (cfg *Config) ValidateAndSetDefaults() error {
 type ViewData struct {
 	UI    *Config
 	Theme string
+	// BootConfig is the boot-critical configuration payload (same shape as the
+	// config API response) inlined into the entry document so the first render
+	// does not wait on an extra round trip. Rendered as-is inside a script tag.
+	BootConfig template.JS
 }
