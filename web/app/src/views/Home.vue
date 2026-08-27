@@ -23,7 +23,7 @@
           </div>
         </div>
         <!-- Announcement Banner (Active Announcements) -->
-        <AnnouncementBanner :announcements="activeAnnouncements" />
+        <AnnouncementBanner v-if="activeAnnouncements.length > 0" :announcements="activeAnnouncements" />
         <!-- Search bar -->
         <SearchBar
           @search="handleSearch"
@@ -182,7 +182,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, onMounted, defineAsyncComponent } from 'vue'
 import { Activity, Timer, RefreshCw, AlertCircle, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, CheckCircle } from 'lucide-vue-next'
 import { Button } from '@/components/ui/button'
 import EndpointCard from '@/components/EndpointCard.vue'
@@ -190,8 +190,10 @@ import SuiteCard from '@/components/SuiteCard.vue'
 import SearchBar from '@/components/SearchBar.vue'
 import Settings from '@/components/Settings.vue'
 import Loading from '@/components/Loading.vue'
-import AnnouncementBanner from '@/components/AnnouncementBanner.vue'
-import PastAnnouncements from '@/components/PastAnnouncements.vue'
+// Loaded on demand: these are the only consumers of the markdown renderer,
+// which would otherwise sit in the boot bundle even when no announcement exists
+const AnnouncementBanner = defineAsyncComponent(() => import(/* webpackChunkName: "announcements" */ '@/components/AnnouncementBanner.vue'))
+const PastAnnouncements = defineAsyncComponent(() => import(/* webpackChunkName: "announcements" */ '@/components/PastAnnouncements.vue'))
 
 const props = defineProps({
   announcements: {
