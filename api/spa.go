@@ -30,6 +30,9 @@ func SinglePageApplication(uiConfig *ui.Config) fiber.Handler {
 			return c.Status(500).SendString("Failed to parse template. This should never happen, because the template is validated on start.")
 		}
 		c.Set("Content-Type", "text/html")
+		// Short private freshness window so repeat visits paint from cache
+		// instead of re-fetching the document on every navigation
+		c.Set("Cache-Control", "private, max-age=60")
 		err = t.Execute(c, vd)
 		if err != nil {
 			// This should never happen, because ui.ValidateAndSetDefaults validates that the template works.
